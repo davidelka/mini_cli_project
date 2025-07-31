@@ -26,13 +26,13 @@ pub struct HomePage {
 
 impl Page for HomePage {
     fn draw_page(&self) -> Result<()> {
-        let fields_width = vec![12,34,18];
+        let fields_width = vec![12, 34, 18];
         let db = self.db.database.as_ref().read_db()?;
-        
+
         println!("----------------------------- EPICS -----------------------------");
         println!("     id     |               name               |      status      ");
 
-        for (id, epic ) in db.epics.iter(){
+        for (id, epic) in db.epics.iter() {
             print_epic_in_line(*id, epic, &fields_width)?;
             println!()
         }
@@ -55,7 +55,7 @@ pub struct EpicDetail {
     pub db: Rc<JiraDatabase>,
 }
 
-fn print_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> Result<(), Error>{
+fn print_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> Result<(), Error> {
     let mut width = width_vec.iter();
 
     let mut filed_iter = vec![id.to_string()].into_iter().chain(epic.general_iter());
@@ -63,7 +63,7 @@ fn print_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> Result<()
     Ok(())
 }
 
-fn print_detailed_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> Result<(), Error>{
+fn print_detailed_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> Result<(), Error> {
     let mut width = width_vec.iter();
 
     let mut filed_iter = vec![id.to_string()].into_iter().chain(epic.iter());
@@ -71,8 +71,10 @@ fn print_detailed_epic_in_line(id: u32, epic: &Epic, width_vec: &Vec<usize>) -> 
     Ok(())
 }
 
-
-fn print_line_of_fildes(fields_iter: Box<&mut dyn Iterator<Item = String>> , width_vec: &Vec<usize>) -> Result<(), Error>{
+fn print_line_of_fildes(
+    fields_iter: Box<&mut dyn Iterator<Item = String>>,
+    width_vec: &Vec<usize>,
+) -> Result<(), Error> {
     let mut width = width_vec.iter();
 
     //  TODO()! - verify width_vec is in the right len width_vec + 1 = epic number of fields + 1 (id)
@@ -81,16 +83,15 @@ fn print_line_of_fildes(fields_iter: Box<&mut dyn Iterator<Item = String>> , wid
     //     Err(Error::msg("not enogh element in width_vec "))
     // }
 
-    for field in fields_iter{
+    for field in fields_iter {
         let s = get_column_string(&field, *width.next().unwrap());
-        print!("{s}|")   
+        print!("{s}|")
     }
 
     Ok(())
 }
 
 impl Page for EpicDetail {
-   
     fn draw_page(&self) -> Result<()> {
         let db_state = self.db.read_db()?;
         let epic = db_state
@@ -112,13 +113,12 @@ impl Page for EpicDetail {
 
         let stories = &db_state.stories;
 
-        for id in epic.stories.iter().sorted(){
+        for id in epic.stories.iter().sorted() {
             let story = &stories[id];
             let id_column = get_column_string(&id.to_string(), 11);
             let name_column = get_column_string(&story.name, 32);
             let status_column = get_column_string(&story.status.to_string(), 17);
             println!("{} | {} | {}", id_column, name_column, status_column);
-
         }
 
         println!();
@@ -195,7 +195,6 @@ mod tests {
             let mut story_2 = Story::new("name2".to_owned(), "description2".to_owned());
             db.create_story(story_1, 1);
             db.create_story(story_2, 1);
-            
 
             db.create_epic(epic);
 
@@ -214,8 +213,6 @@ mod tests {
             let page = HomePage { db };
             assert_eq!(page.draw_page().is_ok(), true);
         }
-
-        
 
         #[test]
         fn handle_input_should_not_throw_error() {
