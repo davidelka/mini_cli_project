@@ -64,13 +64,20 @@ fn update_status_prompt() -> Option<Status> {
     println!("____________________________");
     println!("New Status (1 - OPEN, 2 - IN-PROGRESS, 3 - RESOLVED, 4 - CLOSED):");
     let input = get_user_input();
-    // let num = input.parse::<u32>();
     if let Ok(num) = input.trim().parse::<u8>() {
         match num {
-            1 => {return Some(Status::Open);}
-            2 => {return Some(Status::InProgress);},
-            3 => {return Some(Status::Resolved);},
-            4 => {return Some(Status::Closed);}
+            1 => {
+                return Some(Status::Open);
+            }
+            2 => {
+                return Some(Status::InProgress);
+            }
+            3 => {
+                return Some(Status::Resolved);
+            }
+            4 => {
+                return Some(Status::Closed);
+            }
             _ => return None,
         };
     }

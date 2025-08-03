@@ -29,30 +29,36 @@ fn main() {
         // 5. if the page's input handler returns an action let the navigator process the action
         if let Some(c_page) = navigator.get_current_page() {
             if let Err(error) = c_page.draw_page() {
-                println!("Error rendering page: {}\nPress any key to continue...", error);
+                println!(
+                    "Error rendering page: {}\nPress any key to continue...",
+                    error
+                );
                 wait_for_key_press();
             };
-            
+
             let input = get_user_input();
             let responce = c_page.handle_input(&input);
 
-            match c_page.handle_input(input.trim()){
-                Err(error) =>{
-                    println!("Error handeling input: {}\nPress any key to continue...", error);
+            match c_page.handle_input(input.trim()) {
+                Err(error) => {
+                    println!(
+                        "Error handeling input: {}\nPress any key to continue...",
+                        error
+                    );
                     wait_for_key_press();
-                },
-                Ok(action) =>{
-                    if let Some(action) = action{
-                        if let Err(error) = navigator.handle_action(action){
-                            println!("Error handeling action: {}\nPress any key to continue...", error);
+                }
+                Ok(action) => {
+                    if let Some(action) = action {
+                        if let Err(error) = navigator.handle_action(action) {
+                            println!(
+                                "Error handeling action: {}\nPress any key to continue...",
+                                error
+                            );
                             wait_for_key_press();
                         }
-
                     }
                 }
-
             }
-            
         } else {
             break;
         }

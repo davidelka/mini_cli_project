@@ -26,14 +26,12 @@ impl Navigator {
     }
 
     pub fn get_current_page(&self) -> Option<&Box<dyn Page>> {
-        // todo!() // this should always return the last element in the pages vector
         self.pages.last()
     }
 
     pub fn handle_action(&mut self, action: Action) -> Result<()> {
         match action {
             Action::NavigateToEpicDetail { epic_id } => {
-                // todo!() // create a new EpicDetail instance and add it to the pages vector
                 let new_p = EpicDetail {
                     epic_id,
                     db: self.db.clone(),
@@ -41,7 +39,6 @@ impl Navigator {
                 self.pages.push(Box::new(new_p));
             }
             Action::NavigateToStoryDetail { epic_id, story_id } => {
-                // todo!() // create a new StoryDetail instance and add it to the pages vector
                 let new_p = StoryDetail {
                     epic_id,
                     story_id,
@@ -50,49 +47,47 @@ impl Navigator {
                 self.pages.push(Box::new(new_p));
             }
             Action::NavigateToPreviousPage => {
-                // TODO check if passible on empty/ last element
-                if !self.pages.is_empty(){ 
+                if !self.pages.is_empty() {
                     self.pages.pop();
                 }
             }
             Action::CreateEpic => {
-                // todo!() // prompt the user to create a new epic and persist it in the database
-                let f = self.prompts.create_epic.as_ref();
-                let epic = f();
-                self.db.create_epic(epic)?;
+                let epic = (self.prompts.create_epic)();
+                self.db.create_epic(epic)
+                .with_context(|| anyhow!("faild to create epic"))?;
             }
             Action::UpdateEpicStatus { epic_id } => {
-                
                 if let Some(status) = (self.prompts.update_status)() {
-                    self.db.update_epic_status(epic_id, status)?;
+                    self.db.update_epic_status(epic_id, status)
+                    .with_context(|| anyhow!("faild to update epic"))?;
                 }
             }
             Action::DeleteEpic { epic_id } => {
-                let f = self.prompts.delete_epic.as_ref();
-
-                if f() {
-                    self.db.delete_epic(epic_id)?;
+                if (self.prompts.delete_epic)() {
+                    self.db.delete_epic(epic_id)
+                    .with_context(|| anyhow!("faild to delete epic"))?;
                 }
             }
             Action::CreateStory { epic_id } => {
-                let f = self.prompts.create_story.as_ref();
-                let story = f();
-                self.db.create_story(story, epic_id)?;
+                let story = (self.prompts.create_story)();
+                self.db
+                    .create_story(story, epic_id)
+                    .with_context(|| anyhow!({ "failed create story" }))?;
             }
             Action::UpdateStoryStatus { story_id } => {
-                let f = self.prompts.update_status.as_ref();
-                let new_status = f();
-                if let Some(status) = new_status {
-                    self.db.update_story_status(story_id, status)?;
+                if let Some(status) = (self.prompts.update_status)() {
+                    self.db
+                        .update_story_status(story_id, status)
+                        .with_context(|| anyhow!("faild to update story"))?;
                 }
             }
             Action::DeleteStory { epic_id, story_id } => {
                 let f = self.prompts.delete_story.as_ref();
-                if f() {
+                if (self.prompts.delete_story)() {
                     self.db.delete_story(epic_id, story_id)?;
                 }
                 if !self.pages.is_empty() {
-                        self.pages.pop();
+                    self.pages.pop();
                 }
             }
             Action::Exit => {

@@ -137,7 +137,7 @@ impl Page for EpicDetail {
             let story = &stories[id];
             let id_column = get_column_string(&id.to_string(), 11);
             let name_column = get_column_string(&story.name, 32);
-            
+
             let status_column = get_column_string(&story.status.to_string(), 17);
             println!("{} | {} | {}", id_column, name_column, status_column);
         }
