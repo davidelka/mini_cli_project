@@ -83,10 +83,10 @@ impl<'a> Iterator for Epic_as_str<'a> {
     fn next(&mut self) -> Option<Self::Item> {
         self.index += 1;
         match self.index {
-            0 => Some(self.epic.name.to_owned()),
-            1 => Some(self.epic.description.to_owned()),
-            2 => Some(self.epic.status.to_string()),
-            // 3 => Some(format!("{:?}", self.epic.stories)),
+            1 => Some(self.epic.name.to_owned()),
+            2 => Some(self.epic.description.to_owned()),
+            3 => Some(self.epic.status.to_string()),
+            
             _ => None,
         }
     }
@@ -101,14 +101,12 @@ impl<'a> Iterator for Epic_general_str<'a> {
     type Item = String;
 
     fn next(&mut self) -> Option<Self::Item> {
-        // self.index +=1;
+        self.index +=1;
         let result = match self.index {
-            0 => Some(self.epic.name.to_owned()),
-            1 => Some(self.epic.status.to_string()),
+            1 => Some(self.epic.name.to_owned()),
+            2 => Some(self.epic.status.to_string()),
             _ => return None,
         };
-
-        self.index += 1;
         result
     }
 

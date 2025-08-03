@@ -1,3 +1,4 @@
+use std::any::Any;
 use std::ops::Deref;
 use std::rc::Rc;
 
@@ -19,6 +20,7 @@ use page_helpers::*;
 pub trait Page {
     fn draw_page(&self) -> Result<()>;
     fn handle_input(&self, input: &str) -> Result<Option<Action>>;
+    fn as_any(&self) -> &dyn Any;
 }
 
 pub struct HomePage {
@@ -62,6 +64,9 @@ impl Page for HomePage {
                 Ok(None)
             }
         }
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }
 
@@ -132,6 +137,7 @@ impl Page for EpicDetail {
             let story = &stories[id];
             let id_column = get_column_string(&id.to_string(), 11);
             let name_column = get_column_string(&story.name, 32);
+            
             let status_column = get_column_string(&story.status.to_string(), 17);
             println!("{} | {} | {}", id_column, name_column, status_column);
         }
@@ -172,6 +178,9 @@ impl Page for EpicDetail {
                 Ok(None)
             }
         }
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }
 
@@ -220,6 +229,9 @@ impl Page for StoryDetail {
             })),
             _ => Ok(None),
         }
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }
 
