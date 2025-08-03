@@ -2,10 +2,11 @@ use std::ops::Deref;
 use std::rc::Rc;
 
 use anyhow::Error;
+// use anyhow::Ok;
 use anyhow::Result;
 use anyhow::anyhow;
 use itertools::Itertools;
-use serde_json::value::Index;
+// use serde_json::value::Index;
 
 use crate::db;
 use crate::db::JiraDatabase;
@@ -46,7 +47,21 @@ impl Page for HomePage {
     }
 
     fn handle_input(&self, input: &str) -> Result<Option<Action>> {
-        todo!() // match against the user input and return the corresponding action. If the user input was invalid return None.
+        // todo!() // match against the user input and return the corresponding action. If the user input was invalid return None.
+        let db = self.db.read_db()?;
+
+        match input {
+            "q" => Ok(Some(Action::Exit)),
+            "c" => Ok(Some(Action::CreateEpic)),
+            input => {
+                if let Ok(epic_id) = input.parse::<u32>() {
+                    if db.epics.contains_key(&epic_id) {
+                        return Ok(Some(Action::NavigateToEpicDetail { epic_id: epic_id }));
+                    }
+                }
+                Ok(None)
+            }
+        }
     }
 }
 
@@ -132,7 +147,31 @@ impl Page for EpicDetail {
     }
 
     fn handle_input(&self, input: &str) -> Result<Option<Action>> {
-        todo!() // match against the user input and return the corresponding action. If the user input was invalid return None.
+        let db = self.db.read_db()?;
+
+        match input {
+            "p" => Ok(Some(Action::NavigateToPreviousPage)),
+            "u" => Ok(Some(Action::UpdateEpicStatus {
+                epic_id: self.epic_id,
+            })),
+            "d" => Ok(Some(Action::DeleteEpic {
+                epic_id: self.epic_id,
+            })),
+            "c" => Ok(Some(Action::CreateStory {
+                epic_id: self.epic_id,
+            })),
+            input => {
+                if let Ok(story_id) = input.parse::<u32>() {
+                    if db.stories.contains_key(&story_id) {
+                        return Ok(Some(Action::NavigateToStoryDetail {
+                            epic_id: self.epic_id,
+                            story_id: story_id,
+                        }));
+                    }
+                }
+                Ok(None)
+            }
+        }
     }
 }
 
@@ -169,7 +208,18 @@ impl Page for StoryDetail {
     }
 
     fn handle_input(&self, input: &str) -> Result<Option<Action>> {
-        todo!() // match against the user input and return the corresponding action. If the user input was invalid return None.
+        // todo!() // match against the user input and return the corresponding action. If the user input was invalid return None.
+        match input {
+            "p" => Ok(Some(Action::NavigateToPreviousPage)),
+            "u" => Ok(Some(Action::UpdateStoryStatus {
+                story_id: self.story_id,
+            })),
+            "d" => Ok(Some(Action::DeleteStory {
+                epic_id: self.epic_id,
+                story_id: self.story_id,
+            })),
+            _ => Ok(None),
+        }
     }
 }
 
@@ -187,28 +237,6 @@ mod tests {
             let db = Rc::new(JiraDatabase {
                 database: Box::new(MockDB::new()),
             });
-
-            let mut epic = Epic::new("name".to_owned(), "description".to_owned());
-            // epic.stories.push(1);
-            // epic.stories.push(2);
-            let mut story_1 = Story::new("name1".to_owned(), "description1".to_owned());
-            let mut story_2 = Story::new("name2".to_owned(), "description2".to_owned());
-            db.create_story(story_1, 1);
-            db.create_story(story_2, 1);
-
-            db.create_epic(epic);
-
-            let page = HomePage { db };
-            assert_eq!(page.draw_page().is_ok(), true);
-        }
-
-        #[test]
-        fn draw_page() {
-            let db = Rc::new(JiraDatabase {
-                database: Box::new(MockDB::new()),
-            });
-            let epic: Epic = Epic::new("name".to_owned(), "description".to_owned());
-            db.create_epic(epic);
 
             let page = HomePage { db };
             assert_eq!(page.draw_page().is_ok(), true);
